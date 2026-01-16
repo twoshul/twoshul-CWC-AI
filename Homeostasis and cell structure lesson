@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physiology 101: Cells & Homeostasis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .organelle-card {
+            transition: all 0.3s ease;
+        }
+        .organelle-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        .correct-answer {
+            background-color: #dcfce7;
+            border-color: #22c55e;
+            color: #15803d;
+        }
+        .wrong-answer {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #b91c1c;
+        }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex overflow-hidden">
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-slate-900 text-white flex-shrink-0 hidden md:flex flex-col">
+        <div class="p-6 border-b border-slate-700">
+            <h1 class="text-xl font-bold flex items-center gap-2">
+                <i data-lucide="activity" class="text-emerald-400"></i>
+                Physio<span class="text-emerald-400">Lab</span>
+            </h1>
+            <p class="text-xs text-slate-400 mt-1">Introduction to Physiology</p>
+        </div>
+        <nav class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1">
+                <li>
+                    <button onclick="showSection('intro')" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-800 transition-colors flex items-center gap-3 border-l-4 border-transparent active-nav">
+                        <i data-lucide="book-open" class="w-5 h-5"></i> Overview
+                    </button>
+                </li>
+                <li>
+                    <button onclick="showSection('cells')" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-800 transition-colors flex items-center gap-3 border-l-4 border-transparent">
+                        <i data-lucide="microscope" class="w-5 h-5"></i> Cell Structure
+                    </button>
+                </li>
+                <li>
+                    <button onclick="showSection('homeostasis')" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-800 transition-colors flex items-center gap-3 border-l-4 border-transparent">
+                        <i data-lucide="scale" class="w-5 h-5"></i> Homeostasis
+                    </button>
+                </li>
+                <li>
+                    <button onclick="showSection('vitals')" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-800 transition-colors flex items-center gap-3 border-l-4 border-transparent">
+                        <i data-lucide="stethoscope" class="w-5 h-5"></i> Vital Signs Lab
+                    </button>
+                </li>
+                <li>
+                    <button onclick="showSection('quiz')" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-800 transition-colors flex items-center gap-3 border-l-4 border-transparent">
+                        <i data-lucide="clipboard-check" class="w-5 h-5"></i> Assessment
+                    </button>
+                </li>
+            </ul>
+        </nav>
+        <div class="p-4 border-t border-slate-700">
+            <div class="text-xs text-slate-500">Lesson Progress</div>
+            <div class="w-full bg-slate-700 h-2 rounded-full mt-2">
+                <div id="progressBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Mobile Header -->
+    <div class="md:hidden fixed top-0 w-full bg-slate-900 text-white z-50 p-4 flex justify-between items-center">
+        <h1 class="font-bold flex items-center gap-2">
+            <i data-lucide="activity" class="text-emerald-400 w-5 h-5"></i> PhysioLab
+        </h1>
+        <button onclick="toggleMobileMenu()" class="p-2">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto relative pt-16 md:pt-0">
+        
+        <!-- Intro Section -->
+        <section id="intro" class="section-content p-8 max-w-4xl mx-auto fade-in">
+            <header class="mb-8">
+                <span class="bg-emerald-100 text-emerald-800 text-sm font-semibold px-3 py-1 rounded-full">Lesson 1.0</span>
+                <h2 class="text-4xl font-bold mt-2 text-slate-900">The Balancing Act</h2>
+                <p class="text-xl text-slate-600 mt-2">Cell Structure & The Foundations of Homeostasis</p>
+            </header>
+
+            <div class="grid md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mb-4">
+                        <i data-lucide="clock" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg">Duration</h3>
+                    <p class="text-slate-500">90 Minutes</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <div class="w-10 h-10 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center mb-4">
+                        <i data-lucide="users" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg">Audience</h3>
+                    <p class="text-slate-500">Undergraduate / Advanced HS</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <div class="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-lg flex items-center justify-center mb-4">
+                        <i data-lucide="target" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg">Goal</h3>
+                    <p class="text-slate-500">Understand internal stability.</p>
+                </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
+                <h3 class="text-xl font-bold mb-4 border-b pb-2">Student Learning Objectives</h3>
+                <ul class="space-y-3">
+                    <li class="flex items-start gap-3">
+                        <i data-lucide="check-circle-2" class="text-emerald-500 w-5 h-5 mt-0.5"></i>
+                        <span><strong>Define</strong> homeostasis and its critical survival role.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i data-lucide="check-circle-2" class="text-emerald-500 w-5 h-5 mt-0.5"></i>
+                        <span><strong>Differentiate</strong> between negative and positive feedback loops.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i data-lucide="check-circle-2" class="text-emerald-500 w-5 h-5 mt-0.5"></i>
+                        <span><strong>Analyze</strong> cell organelles and the structure-function relationship.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i data-lucide="check-circle-2" class="text-emerald-500 w-5 h-5 mt-0.5"></i>
+                        <span><strong>Evaluate</strong> patient vital signs against normal physiological ranges.</span>
+                    </li>
+                </ul>
+                <div class="mt-8">
+                    <button onclick="showSection('cells')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors flex items-center gap-2">
+                        Start Lesson <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cell Structure Section -->
+        <section id="cells" class="section-content p-8 max-w-5xl mx-auto hidden fade-in">
+            <header class="mb-8">
+                <h2 class="text-3xl font-bold text-slate-900">Module 1: The Cellular Foundation</h2>
+                <p class="text-lg text-slate-600 mt-2">Structure determines function. Click an organelle to examine its role.</p>
+            </header>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Organelle Cards -->
+                <div onclick="toggleCard(this)" class="organelle-card bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden cursor-pointer group">
+                    <div class="h-40 bg-indigo-50 flex items-center justify-center">
+                        <i data-lucide="zap" class="w-16 h-16 text-indigo-500"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl mb-2 group-hover:text-indigo-600 transition-colors">Mitochondria</h3>
+                        <p class="text-slate-500 text-sm">The Powerhouse.</p>
+                        <div class="hidden-content hidden mt-4 text-sm text-slate-700 pt-4 border-t">
+                            <p><strong>Function:</strong> Generates ATP through cellular respiration.</p>
+                            <p class="mt-2"><strong>Structure:</strong> Double membrane with inner folds (cristae) to maximize surface area for chemical reactions.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div onclick="toggleCard(this)" class="organelle-card bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden cursor-pointer group">
+                    <div class="h-40 bg-pink-50 flex items-center justify-center">
+                        <i data-lucide="circle-dashed" class="w-16 h-16 text-pink-500"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl mb-2 group-hover:text-pink-600 transition-colors">Plasma Membrane</h3>
+                        <p class="text-slate-500 text-sm">The Gatekeeper.</p>
+                        <div class="hidden-content hidden mt-4 text-sm text-slate-700 pt-4 border-t">
+                            <p><strong>Function:</strong> Regulates transport of materials in/out of the cell.</p>
+                            <p class="mt-2"><strong>Structure:</strong> Phospholipid bilayer with embedded proteins (Fluid Mosaic Model).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div onclick="toggleCard(this)" class="organelle-card bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden cursor-pointer group">
+                    <div class="h-40 bg-amber-50 flex items-center justify-center">
+                        <i data-lucide="cpu" class="w-16 h-16 text-amber-500"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl mb-2 group-hover:text-amber-600 transition-colors">Nucleus</h3>
+                        <p class="text-slate-500 text-sm">The Command Center.</p>
+                        <div class="hidden-content hidden mt-4 text-sm text-slate-700 pt-4 border-t">
+                            <p><strong>Function:</strong> Stores genetic information (DNA) and coordinates cell activities.</p>
+                            <p class="mt-2"><strong>Structure:</strong> Enclosed by a double membrane nuclear envelope with pores.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div onclick="toggleCard(this)" class="organelle-card bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden cursor-pointer group">
+                    <div class="h-40 bg-teal-50 flex items-center justify-center">
+                        <i data-lucide="component" class="w-16 h-16 text-teal-500"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl mb-2 group-hover:text-teal-600 transition-colors">Ribosomes</h3>
+                        <p class="text-slate-500 text-sm">The Factory.</p>
+                        <div class="hidden-content hidden mt-4 text-sm text-slate-700 pt-4 border-t">
+                            <p><strong>Function:</strong> Protein synthesis (translating mRNA into amino acid chains).</p>
+                            <p class="mt-2"><strong>Structure:</strong> Small particles of RNA and protein, found floating or on Rough ER.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-8 bg-blue-50 border border-blue-200 p-4 rounded-lg flex gap-4">
+                <i data-lucide="info" class="text-blue-500 shrink-0"></i>
+                <div>
+                    <h4 class="font-bold text-blue-800">Key Concept: Compartmentalization</h4>
+                    <p class="text-blue-700 text-sm">Organelles allow different chemical environments to exist within the same cell simultaneously. For example, lysosomes maintain an acidic pH to digest waste, while the cytoplasm remains neutral.</p>
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-end">
+                 <button onclick="showSection('homeostasis')" class="bg-slate-900 text-white px-6 py-2 rounded-lg hover:bg-slate-700 transition-colors">Next Module <i data-lucide="arrow-right" class="inline w-4 h-4 ml-1"></i></button>
+            </div>
+        </section>
+
+        <!-- Homeostasis Section -->
+        <section id="homeostasis" class="section-content p-8 max-w-4xl mx-auto hidden fade-in">
+            <header class="mb-8">
+                <h2 class="text-3xl font-bold text-slate-900">Module 2: Homeostasis & Feedback</h2>
+                <p class="text-lg text-slate-600 mt-2">Dynamic equilibrium through control systems.</p>
+            </header>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-8 mb-8">
+                <h3 class="text-xl font-bold mb-4">Interactive Simulation: Negative Feedback</h3>
+                <p class="text-slate-600 mb-6">Homeostasis uses <strong>Negative Feedback Loops</strong> to reverse changes. Observe how Heart Rate (HR) responds to demand.</p>
+                
+                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 text-center relative overflow-hidden">
+                    <div class="absolute top-4 right-4 text-xs text-slate-400 font-mono">Sim v1.0</div>
+                    
+                    <div class="mb-2 text-slate-500 text-sm uppercase tracking-wide">Patient Heart Rate</div>
+                    <div id="heartRateDisplay" class="text-6xl font-bold text-slate-800 transition-all">70</div>
+                    <div class="text-slate-400 text-sm mb-8">BPM (Beats Per Minute)</div>
+
+                    <!-- Heart Animation -->
+                    <div class="flex justify-center mb-8 h-20 items-center">
+                        <i id="heartIcon" data-lucide="heart" class="text-red-500 w-16 h-16 fill-current transition-all duration-200"></i>
+                    </div>
+
+                    <div class="flex justify-center gap-4">
+                        <button onclick="simulateStress()" class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-lg shadow-orange-200 flex items-center gap-2">
+                            <i data-lucide="activity"></i> Exercise (Stress)
+                        </button>
+                        <button onclick="simulateRest()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-lg shadow-emerald-200 flex items-center gap-2">
+                            <i data-lucide="armchair"></i> Rest (Homeostasis)
+                        </button>
+                    </div>
+                    
+                    <div id="feedbackText" class="mt-6 text-sm font-medium text-slate-500 min-h-[1.5rem]">
+                        Status: Resting (Set Point)
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="bg-green-100 p-2 rounded-lg"><i data-lucide="refresh-ccw" class="text-green-600"></i></div>
+                        <h4 class="font-bold text-lg">Negative Feedback</h4>
+                    </div>
+                    <p class="text-slate-600 text-sm">The response <strong>reverses</strong> the stimulus. This is the most common mechanism.</p>
+                    <ul class="mt-3 text-sm text-slate-500 list-disc list-inside">
+                        <li>Thermoregulation (Sweating)</li>
+                        <li>Blood Glucose Control (Insulin)</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="bg-red-100 p-2 rounded-lg"><i data-lucide="trending-up" class="text-red-600"></i></div>
+                        <h4 class="font-bold text-lg">Positive Feedback</h4>
+                    </div>
+                    <p class="text-slate-600 text-sm">The response <strong>amplifies</strong> the stimulus. It moves away from the set point.</p>
+                    <ul class="mt-3 text-sm text-slate-500 list-disc list-inside">
+                        <li>Childbirth (Oxytocin)</li>
+                        <li>Blood Clotting</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-end">
+                <button onclick="showSection('vitals')" class="bg-slate-900 text-white px-6 py-2 rounded-lg hover:bg-slate-700 transition-colors">Next Module <i data-lucide="arrow-right" class="inline w-4 h-4 ml-1"></i></button>
+           </div>
+        </section>
+
+        <!-- Vitals Section -->
+        <section id="vitals" class="section-content p-8 max-w-4xl mx-auto hidden fade-in">
+            <header class="mb-8">
+                <h2 class="text-3xl font-bold text-slate-900">Module 3: Physiological Parameters</h2>
+                <p class="text-lg text-slate-600 mt-2">Analyze patient data against normal reference ranges.</p>
+            </header>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mb-8">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200">
+                            <th class="p-4 font-semibold text-slate-700">Parameter</th>
+                            <th class="p-4 font-semibold text-slate-700">Unit</th>
+                            <th class="p-4 font-semibold text-slate-700">Normal Range (Adult)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm text-slate-600">
+                        <tr>
+                            <td class="p-4 font-medium text-slate-900">Arterial pH</td>
+                            <td class="p-4">pH Scale</td>
+                            <td class="p-4">7.35 – 7.45</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 font-medium text-slate-900">Core Temperature</td>
+                            <td class="p-4">°C</td>
+                            <td class="p-4">36.5 – 37.5</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 font-medium text-slate-900">Heart Rate</td>
+                            <td class="p-4">bpm</td>
+                            <td class="p-4">60 – 100</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 font-medium text-slate-900">Blood Glucose</td>
+                            <td class="p-4">mg/dL</td>
+                            <td class="p-4">70 – 100</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="bg-indigo-50 rounded-xl border border-indigo-100 p-8">
+                <h3 class="text-xl font-bold text-indigo-900 mb-4 flex items-center gap-2">
+                    <i data-lucide="stethoscope" class="w-5 h-5"></i> Clinical Analyzer
+                </h3>
+                <p class="text-indigo-800 mb-6 text-sm">Enter a value to determine the patient's physiological state.</p>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-indigo-900 mb-2">Select Parameter</label>
+                        <select id="paramSelect" class="w-full p-3 rounded-lg border-gray-300 shadow-sm focus:ring-indigo-500 focus:border-indigo-500 bg-white">
+                            <option value="pH">Arterial pH</option>
+                            <option value="temp">Temperature (°C)</option>
+                            <option value="hr">Heart Rate (bpm)</option>
+                            <option value="glucose">Glucose (mg/dL)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-indigo-900 mb-2">Patient Value</label>
+                        <div class="flex gap-2">
+                            <input type="number" step="0.01" id="paramValue" placeholder="Enter value..." class="w-full p-3 rounded-lg border-gray-300 shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                            <button onclick="checkVitals()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-indigo-700 transition-colors">Check</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="vitalsResult" class="mt-6 hidden p-4 rounded-lg bg-white border border-indigo-100 shadow-sm">
+                    <!-- Result injected via JS -->
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-end">
+                <button onclick="showSection('quiz')" class="bg-slate-900 text-white px-6 py-2 rounded-lg hover:bg-slate-700 transition-colors">Take Assessment <i data-lucide="arrow-right" class="inline w-4 h-4 ml-1"></i></button>
+           </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section id="quiz" class="section-content p-8 max-w-3xl mx-auto hidden fade-in">
+            <header class="mb-8">
+                <h2 class="text-3xl font-bold text-slate-900">Module 4: Knowledge Check</h2>
+                <p class="text-lg text-slate-600 mt-2">Test your understanding of the core concepts.</p>
+            </header>
+
+            <form id="quizForm" class="space-y-6">
+                <!-- Question 1 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <p class="font-bold text-lg mb-4">1. Which organelle is primarily responsible for ATP production?</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                            <input type="radio" name="q1" value="a" class="text-emerald-600 focus:ring-emerald-500">
+                            <span>Ribosome</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                            <input type="radio" name="q1" value="b" class="text-emerald-600 focus:ring-emerald-500">
+                            <span>Mitochondria</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                            <input type="radio" name="q1" value="c" class="text-emerald-600 focus:ring-emerald-500">
+                            <span>Golgi Apparatus</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <p class="font-bold text-lg mb-4">2. If a patient has a blood pH of 7.20, their condition is:</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                            <input type="radio" name="q2" value="a" class="text-emerald-600 focus:ring-emerald-500">
+                            <span>Normal</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                            <input type="radio" name="q2" value="b" class="text-emerald-600 focus:ring-emerald-500">
+                            <span>Acidosis (Too acidic)</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                            <input type="radio" name="q2" value="c" class="text-emerald-600 focus:ring-emerald-500">
+                            <span>Alkalosis (Too basic)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <p class="font-bold text-lg mb-4">3. Sweating to cool down the body is an example of:</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                            <input type="radio" name="q3" value="a" class="text-emerald-600 focus:ring-emerald-500">
+                            <span>Positive Feedback</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                            <input type="radio" name="q3" value="b" class="text-emerald-600 focus:ring-emerald-500">
+                            <span>Negative Feedback</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                            <input type="radio" name="q3" value="c" class="text-emerald-600 focus:ring-emerald-500">
+                            <span>Feed-forward Control</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <button type="button" onclick="gradeQuiz()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-lg font-bold transition-colors shadow-lg shadow-emerald-200">
+                        Submit Quiz
+                    </button>
+                    <div id="quizScore" class="hidden font-bold text-lg"></div>
+                </div>
+            </form>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-12 p-8 text-center text-slate-400 text-sm border-t border-slate-200">
+            <p>© 2024 Physiology Department. Generated for Educational Purposes.</p>
+        </footer>
+    </main>
+
+    <script>
+        // --- Navigation Logic ---
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section-content').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('fade-in');
+            });
+            
+            // Show target section
+            const target = document.getElementById(sectionId);
+            target.classList.remove('hidden');
+            
+            // Trigger animation
+            void target.offsetWidth; // trigger reflow
+            target.classList.add('fade-in');
+
+            // Update Navigation Styles
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav', 'bg-slate-800', 'border-emerald-500', 'text-emerald-400');
+                btn.classList.add('border-transparent');
+                
+                // Add active style if this button links to the current section
+                if(btn.getAttribute('onclick').includes(sectionId)) {
+                    btn.classList.add('bg-slate-800', 'border-emerald-500', 'text-emerald-400');
+                    btn.classList.remove('border-transparent');
+                }
+            });
+
+            // Update Progress Bar
+            const sections = ['intro', 'cells', 'homeostasis', 'vitals', 'quiz'];
+            const progress = ((sections.indexOf(sectionId) + 1) / sections.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+
+            // Scroll to top
+            document.querySelector('main').scrollTop = 0;
+        }
+
+        function toggleMobileMenu() {
+            const aside = document.querySelector('aside');
+            aside.classList.toggle('hidden');
+            aside.classList.toggle('absolute');
+            aside.classList.toggle('z-40');
+            aside.classList.toggle('h-full');
+        }
+
+        // --- Module 1: Cells ---
+        function toggleCard(card) {
+            const content = card.querySelector('.hidden-content');
+            content.classList.toggle('hidden');
+            // Slight scroll adjustment if needed
+        }
+
+        // --- Module 2: Homeostasis Sim ---
+        let heartRate = 70;
+        let interval;
+        const hrDisplay = document.getElementById('heartRateDisplay');
+        const feedback = document.getElementById('feedbackText');
+        const heartIcon = document.getElementById('heartIcon');
+
+        function updateHeartAnimation() {
+            // Calculate animation duration based on HR (60s / HR)
+            const duration = 60 / heartRate;
+            heartIcon.style.animation = `pulse ${duration}s infinite`;
+        }
+        
+        // CSS for pulse defined dynamically or could be in style tag
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes pulse {
+                0% { transform: scale(1); opacity: 1; }
+                50% { transform: scale(1.2); opacity: 0.8; }
+                100% { transform: scale(1); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+        updateHeartAnimation();
+
+        function simulateStress() {
+            clearInterval(interval);
+            feedback.innerHTML = "<span class='text-orange-600'>Stimulus: Exercise. Body Needs O2. HR Rising...</span>";
+            
+            interval = setInterval(() => {
+                if(heartRate < 140) {
+                    heartRate += 2;
+                    hrDisplay.innerText = heartRate;
+                    updateHeartAnimation();
+                } else {
+                    clearInterval(interval);
+                    feedback.innerHTML = "<span class='text-red-600 font-bold'>Max HR Reached! Negative Feedback needed.</span>";
+                }
+            }, 50);
+        }
+
+        function simulateRest() {
+            clearInterval(interval);
+            feedback.innerHTML = "<span class='text-emerald-600'>Response: Parasympathetic Activation. Returning to Set Point...</span>";
+            
+            interval = setInterval(() => {
+                if(heartRate > 70) {
+                    heartRate -= 1;
+                    hrDisplay.innerText = heartRate;
+                    updateHeartAnimation();
+                } else {
+                    clearInterval(interval);
+                    heartRate = 70;
+                    feedback.innerHTML = "<span class='text-slate-500'>Homeostasis Achieved.</span>";
+                }
+            }, 50);
+        }
+
+        // --- Module 3: Vitals Checker ---
+        const ranges = {
+            pH: { min: 7.35, max: 7.45, name: "Arterial pH" },
+            temp: { min: 36.5, max: 37.5, name: "Core Temp" },
+            hr: { min: 60, max: 100, name: "Heart Rate" },
+            glucose: { min: 70, max: 100, name: "Blood Glucose" }
+        };
+
+        function checkVitals() {
+            const type = document.getElementById('paramSelect').value;
+            const val = parseFloat(document.getElementById('paramValue').value);
+            const resultBox = document.getElementById('vitalsResult');
+            const range = ranges[type];
+
+            if (isNaN(val)) {
+                resultBox.classList.remove('hidden');
+                resultBox.innerHTML = `<p class="text-red-600">Please enter a valid number.</p>`;
+                return;
+            }
+
+            let message = "";
+            let colorClass = "";
+            let icon = "";
+
+            if (val >= range.min && val <= range.max) {
+                message = "Normal Range. Homeostasis maintained.";
+                colorClass = "text-emerald-700 bg-emerald-50 border-emerald-200";
+                icon = "check-circle";
+            } else if (val < range.min) {
+                message = `ABNORMAL: LOW. (Below ${range.min})`;
+                colorClass = "text-red-700 bg-red-50 border-red-200";
+                icon = "alert-triangle";
+            } else {
+                message = `ABNORMAL: HIGH. (Above ${range.max})`;
+                colorClass = "text-red-700 bg-red-50 border-red-200";
+                icon = "alert-triangle";
+            }
+
+            resultBox.className = `mt-6 p-4 rounded-lg border shadow-sm flex items-start gap-3 ${colorClass}`;
+            resultBox.innerHTML = `
+                <i data-lucide="${icon}" class="w-6 h-6 shrink-0 mt-0.5"></i>
+                <div>
+                    <h4 class="font-bold">${range.name}: ${val}</h4>
+                    <p class="text-sm">${message}</p>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // --- Module 4: Quiz Grading ---
+        function gradeQuiz() {
+            const answers = {
+                q1: 'b',
+                q2: 'b',
+                q3: 'b'
+            };
+            let score = 0;
+            let total = 3;
+
+            // Reset styles
+            document.querySelectorAll('label').forEach(l => l.classList.remove('correct-answer', 'wrong-answer'));
+
+            for (let q in answers) {
+                const selected = document.querySelector(`input[name="${q}"]:checked`);
+                if (selected) {
+                    if (selected.value === answers[q]) {
+                        score++;
+                        selected.parentElement.classList.add('correct-answer');
+                    } else {
+                        selected.parentElement.classList.add('wrong-answer');
+                    }
+                }
+            }
+
+            const scoreDisplay = document.getElementById('quizScore');
+            scoreDisplay.classList.remove('hidden', 'text-red-600', 'text-emerald-600');
+            
+            if (score === total) {
+                scoreDisplay.textContent = `Perfect! ${score}/${total}`;
+                scoreDisplay.classList.add('text-emerald-600');
+            } else {
+                scoreDisplay.textContent = `You scored ${score}/${total}. Review the incorrect answers.`;
+                scoreDisplay.classList.add('text-red-600');
+            }
+        }
+
+        // Initialize Icons
+        lucide.createIcons();
+        
+        // Initial highlight
+        document.querySelector('.nav-btn').classList.add('bg-slate-800', 'border-emerald-500', 'text-emerald-400', 'active-nav');
+        document.querySelector('.nav-btn').classList.remove('border-transparent');
+    </script>
+</body>
+</html>
