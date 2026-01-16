@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tara Womack-Shultz - Faculty Profile</title>
+    <style>
+        :root {
+            --primary-color: #d32f2f; /* CWC Red-ish tone */
+            --secondary-color: #333;
+            --bg-color: #f9f9f9;
+            --text-color: #444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .profile-card {
+            background: white;
+            width: 100%;
+            max-width: 700px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.2rem;
+            font-weight: 600;
+        }
+
+        header h2 {
+            margin: 10px 0 0;
+            font-size: 1.1rem;
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            color: var(--secondary-color);
+            font-weight: bold;
+            flex-wrap: wrap;
+        }
+
+        .section-title {
+            color: var(--primary-color);
+            border-bottom: 2px solid #eee;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+
+        ul {
+            list-style-type: square;
+            margin-bottom: 20px;
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .quote {
+            font-style: italic;
+            color: #666;
+            border-left: 4px solid var(--primary-color);
+            padding-left: 15px;
+            margin: 20px 0;
+            background: #f4f4f4;
+            padding: 15px;
+        }
+
+        button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background 0.3s;
+            display: block;
+            margin: 20px auto 0;
+        }
+
+        button:hover {
+            background-color: var(--primary-color);
+        }
+
+        #contact-modal {
+            display: none;
+            margin-top: 15px;
+            text-align: center;
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="profile-card">
+        <header>
+            <h1>Tara Womack-Shultz</h1>
+            <h2>Professor Anatomy and Physiology</h2>
+        </header>
+
+        <div class="content">
+            <div class="contact-info">
+                <span>📧 twomack@cwc.edu</span>
+                <span>📍 Office: HS 135</span>
+                <span>📞 (307) 855-2147</span>
+            </div>
+
+            <div class="quote">
+                "I enjoy sharing information and knowledge and I look forward to getting to know my students personally."
+            </div>
+
+            <h3 class="section-title">Biography</h3>
+            <p>
+                Tara Womack is a CWC alumna who returned to the institution to teach anatomy and physiology. She holds a Master of Science in Zoology and a Bachelor of Science in Biology from the University of Wyoming. Before joining Central Wyoming College, she taught at Eastern Wyoming College.
+            </p>
+            <p>
+                Professor Womack specializes in hands-on learning, guiding students through physiology labs where they analyze their own biological metrics, and anatomy labs featuring cat and human cadaver dissection. She was instrumental in implementing the cadaver lab at CWC. Outside the classroom, she enjoys skiing, fishing, and reading.
+            </p>
+
+            <h3 class="section-title">Education & Credentials</h3>
+            <ul>
+                <li><strong>M.S. Zoology</strong> - University of Wyoming</li>
+                <li><strong>B.S. Biology</strong> - University of Wyoming</li>
+                <li><strong>A.S. Biology</strong> - Central Wyoming College</li>
+            </ul>
+
+            <h3 class="section-title">Research & Accomplishments</h3>
+            <ul>
+                <li>Implementation of the CWC Cadaver Lab.</li>
+                <li>Collaborative research on Polycystic Ovarian Syndrome (PCOS) in American Indian women.</li>
+                <li>Research investigating the connection between mood, circadian rhythm, and cortisol levels.</li>
+            </ul>
+
+            <button onclick="showOfficeHours()">View Office Hours Availability</button>
+            <div id="contact-modal"></div>
+        </div>
+    </div>
+
+    <script>
+        function showOfficeHours() {
+            const modal = document.getElementById('contact-modal');
+            const now = new Date();
+            const day = now.getDay(); // 0 is Sunday, 6 is Saturday
+            
+            // Simple logic to simulate checking availability
+            let message = "Office hours are currently closed. Please email to schedule an appointment.";
+            
+            if (day >= 1 && day <= 5) {
+                message = "Standard Availability: Mon-Fri, 9:00 AM - 11:00 AM (Check syllabus for specifics).";
+            }
+
+            modal.style.display = 'block';
+            modal.innerText = message;
+            
+            // Temporary highlight effect
+            modal.style.opacity = 0;
+            let opacity = 0;
+            const fadeIn = setInterval(() => {
+                if (opacity >= 1) clearInterval(fadeIn);
+                modal.style.opacity = opacity;
+                opacity += 0.1;
+            }, 30);
+        }
+    </script>
+</body>
+</html>
