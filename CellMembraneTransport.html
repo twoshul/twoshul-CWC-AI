@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Gatekeepers: Cell Transport Lesson</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Red Blood Cell Simulation Styles */
+        .beaker {
+            background: rgba(219, 234, 254, 0.5);
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            border: 2px solid #94a3b8;
+            border-top: none;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.5s;
+        }
+
+        .rbc {
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle at 30% 30%, #ff6b6b, #c0392b);
+            border-radius: 50%;
+            box-shadow: inset -5px -5px 10px rgba(0,0,0,0.2);
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            margin: 0 auto;
+            position: relative;
+            top: 50px;
+        }
+
+        /* RBC States */
+        .rbc.hypertonic {
+            transform: scale(0.6);
+            filter: brightness(0.8);
+            border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; /* Irregular shape */
+        }
+
+        .rbc.hypotonic {
+            transform: scale(1.4);
+            filter: brightness(1.1);
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.4);
+        }
+
+        .rbc.isotonic {
+            transform: scale(1);
+        }
+
+        /* Water Particles for Sim */
+        .particle {
+            position: absolute;
+            background: #3b82f6;
+            border-radius: 50%;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        /* Interactive Cards */
+        .concept-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .concept-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Quiz Styles */
+        .correct-answer {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #166534 !important;
+        }
+        .wrong-answer {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+        }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex overflow-hidden">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden fixed top-0 w-full bg-slate-900 text-white z-50 p-4 flex justify-between items-center shadow-md">
+        <h1 class="font-bold flex items-center gap-2">
+            <i data-lucide="biohazard" class="text-blue-400"></i> BioLearn
+        </h1>
+        <button onclick="toggleMobileMenu()" class="p-1 rounded hover:bg-slate-800">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="w-64 bg-slate-900 text-slate-300 flex-shrink-0 hidden md:flex flex-col h-full transition-transform duration-300">
+        <div class="p-6 border-b border-slate-700">
+            <h1 class="text-2xl font-bold text-white flex items-center gap-2">
+                <i data-lucide="biohazard" class="text-blue-500"></i>
+                Bio<span class="text-blue-500">Learn</span>
+            </h1>
+            <p class="text-xs text-slate-500 mt-2 tracking-wider uppercase">Physiology Module 2</p>
+        </div>
+        
+        <nav class="flex-1 overflow-y-auto py-4 space-y-1">
+            <button onclick="showSection('intro')" class="nav-item w-full text-left px-6 py-3 hover:bg-slate-800 hover:text-white transition-colors flex items-center gap-3 border-l-4 border-transparent active-nav">
+                <i data-lucide="book-open" class="w-4 h-4"></i> Introduction
+            </button>
+            <button onclick="showSection('passive')" class="nav-item w-full text-left px-6 py-3 hover:bg-slate-800 hover:text-white transition-colors flex items-center gap-3 border-l-4 border-transparent">
+                <i data-lucide="droplets" class="w-4 h-4"></i> Passive Transport
+            </button>
+            <button onclick="showSection('active')" class="nav-item w-full text-left px-6 py-3 hover:bg-slate-800 hover:text-white transition-colors flex items-center gap-3 border-l-4 border-transparent">
+                <i data-lucide="zap" class="w-4 h-4"></i> Active Transport
+            </button>
+            <button onclick="showSection('labs')" class="nav-item w-full text-left px-6 py-3 hover:bg-slate-800 hover:text-white transition-colors flex items-center gap-3 border-l-4 border-transparent">
+                <i data-lucide="flask-conical" class="w-4 h-4"></i> Virtual Labs
+            </button>
+            <button onclick="showSection('quiz')" class="nav-item w-full text-left px-6 py-3 hover:bg-slate-800 hover:text-white transition-colors flex items-center gap-3 border-l-4 border-transparent">
+                <i data-lucide="check-square" class="w-4 h-4"></i> Assessment
+            </button>
+        </nav>
+
+        <div class="p-4 bg-slate-800 m-4 rounded-lg">
+            <p class="text-xs text-slate-400 mb-2">Lesson Progress</p>
+            <div class="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+                <div id="progressBar" class="bg-blue-500 h-full transition-all duration-500" style="width: 10%"></div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto pt-16 md:pt-0 scroll-smooth relative bg-white">
+        
+        <!-- Section: Introduction -->
+        <section id="intro" class="min-h-screen p-8 max-w-5xl mx-auto fade-in">
+            <header class="mb-10 text-center md:text-left">
+                <span class="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-bold mb-3 tracking-wide">LESSON 2.0</span>
+                <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 mb-4">The Gatekeepers</h1>
+                <p class="text-xl text-slate-600 max-w-2xl">Understanding how cells control what enters and exits their borders through passive and active transport.</p>
+            </header>
+
+            <div class="grid md:grid-cols-2 gap-8 mb-12">
+                <div class="bg-gradient-to-br from-slate-50 to-slate-100 p-8 rounded-2xl border border-slate-200">
+                    <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                        <i data-lucide="target" class="text-blue-500"></i> Learning Objectives
+                    </h2>
+                    <ul class="space-y-3">
+                        <li class="flex items-start gap-3 text-slate-700">
+                            <i data-lucide="check" class="w-5 h-5 text-green-500 shrink-0 mt-0.5"></i>
+                            <span>Compare <strong>Passive vs. Active</strong> transport based on energy needs.</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-slate-700">
+                            <i data-lucide="check" class="w-5 h-5 text-green-500 shrink-0 mt-0.5"></i>
+                            <span>Predict water movement in <strong>Hypertonic, Hypotonic, & Isotonic</strong> solutions.</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-slate-700">
+                            <i data-lucide="check" class="w-5 h-5 text-green-500 shrink-0 mt-0.5"></i>
+                            <span>Explain the mechanism of the <strong>Na+/K+ Pump</strong>.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-blue-600 text-white p-8 rounded-2xl shadow-xl relative overflow-hidden group">
+                    <div class="absolute -right-10 -bottom-10 opacity-20 transform rotate-12 group-hover:scale-110 transition-transform">
+                        <i data-lucide="shield" class="w-48 h-48"></i>
+                    </div>
+                    <h2 class="text-xl font-bold mb-4">The "Border Control" Analogy</h2>
+                    <p class="mb-4 leading-relaxed opacity-90">Think of the Plasma Membrane as a guarded border.</p>
+                    <div class="space-y-4 text-sm">
+                        <div class="flex items-center gap-3 bg-blue-700/50 p-2 rounded">
+                            <span class="font-bold bg-white text-blue-600 px-2 rounded">VIPs</span>
+                            <span>Small, non-polar (O2, CO2) walk right through.</span>
+                        </div>
+                        <div class="flex items-center gap-3 bg-blue-700/50 p-2 rounded">
+                            <span class="font-bold bg-white text-blue-600 px-2 rounded">Public</span>
+                            <span>Polar ions (Na+, Glucose) need a specific ticket (Protein Channel).</span>
+                        </div>
+                    </div>
+                    <button onclick="showSection('passive')" class="mt-6 bg-white text-blue-600 px-6 py-2 rounded-lg font-bold hover:bg-blue-50 transition-colors w-full md:w-auto">
+                        Start Learning
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Passive Transport -->
+        <section id="passive" class="hidden min-h-screen p-8 max-w-5xl mx-auto">
+            <header class="mb-8 border-b pb-4">
+                <h2 class="text-3xl font-bold text-slate-900">Passive Transport</h2>
+                <p class="text-slate-500 text-lg">Going with the flow (High &rarr; Low Concentration). No Energy Required.</p>
+            </header>
+
+            <div class="grid md:grid-cols-3 gap-6 mb-12">
+                <!-- Card 1 -->
+                <div class="concept-card bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="w-12 h-12 bg-green-100 text-green-600 rounded-lg flex items-center justify-center mb-4">
+                        <i data-lucide="wind" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">Simple Diffusion</h3>
+                    <p class="text-slate-600 text-sm">Random movement of particles from high to low concentration until equilibrium. Used by O2 and CO2.</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="concept-card bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mb-4">
+                        <i data-lucide="droplet" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">Osmosis</h3>
+                    <p class="text-slate-600 text-sm">The specific diffusion of <strong>water</strong> across a semipermeable membrane.</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="concept-card bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center mb-4">
+                        <i data-lucide="door-open" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">Facilitated Diffusion</h3>
+                    <p class="text-slate-600 text-sm">Movement via "doors" (channels) or "revolving doors" (carriers). Still passive! No ATP.</p>
+                </div>
+            </div>
+
+            <!-- Interactive Osmosis Lab -->
+            <div class="bg-slate-50 rounded-2xl p-8 border border-slate-200 shadow-inner mb-8">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-6">
+                    <div>
+                        <h3 class="text-2xl font-bold text-slate-800">Interactive Lab: Tonicity</h3>
+                        <p class="text-slate-600">Add solutes to the beaker to see how the Red Blood Cell (RBC) reacts.</p>
+                    </div>
+                    <div class="flex gap-2 mt-4 md:mt-0">
+                        <button onclick="setTonicity('hypotonic')" class="px-4 py-2 bg-blue-100 text-blue-700 rounded hover:bg-blue-200 font-semibold transition">Hypotonic (Distilled)</button>
+                        <button onclick="setTonicity('isotonic')" class="px-4 py-2 bg-green-100 text-green-700 rounded hover:bg-green-200 font-semibold transition">Isotonic (Saline)</button>
+                        <button onclick="setTonicity('hypertonic')" class="px-4 py-2 bg-yellow-100 text-yellow-700 rounded hover:bg-yellow-200 font-semibold transition">Hypertonic (Salty)</button>
+                    </div>
+                </div>
+
+                <div class="relative h-64 flex justify-center items-end">
+                    <!-- The Beaker -->
+                    <div id="simBeaker" class="beaker w-64 h-56 flex justify-center">
+                        <!-- The Cell -->
+                        <div id="simCell" class="rbc flex items-center justify-center text-white font-bold text-xs text-center p-2 opacity-90">
+                            RBC
+                        </div>
+                    </div>
+                </div>
+
+                <div id="simFeedback" class="mt-6 text-center font-medium text-slate-700 bg-white p-4 rounded-lg border border-slate-200">
+                    Select a solution type above to begin experiment.
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button onclick="showSection('active')" class="flex items-center gap-2 text-slate-600 hover:text-blue-600 font-semibold transition-colors">
+                    Next: Active Transport <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Section: Active Transport -->
+        <section id="active" class="hidden min-h-screen p-8 max-w-5xl mx-auto">
+            <header class="mb-8 border-b pb-4">
+                <h2 class="text-3xl font-bold text-slate-900">Active Transport</h2>
+                <p class="text-slate-500 text-lg">The Uphill Battle (Low &rarr; High Concentration). Requires ATP.</p>
+            </header>
+
+            <div class="grid md:grid-cols-2 gap-12 items-center mb-12">
+                <div>
+                    <h3 class="text-2xl font-bold mb-4 text-blue-800">The Na+/K+ Pump</h3>
+                    <p class="text-slate-700 mb-4 leading-relaxed">
+                        This protein is the battery charger of the cell. It forces ions against their natural gradient to create an electrical potential.
+                    </p>
+                    <ul class="space-y-4 mb-6">
+                        <li class="flex items-center gap-3 bg-white p-3 rounded shadow-sm border border-slate-100">
+                            <span class="w-8 h-8 rounded-full bg-yellow-100 text-yellow-600 flex items-center justify-center font-bold text-sm">1</span>
+                            <span>Pumps <strong>3 Na+</strong> OUT.</span>
+                        </li>
+                        <li class="flex items-center gap-3 bg-white p-3 rounded shadow-sm border border-slate-100">
+                            <span class="w-8 h-8 rounded-full bg-yellow-100 text-yellow-600 flex items-center justify-center font-bold text-sm">2</span>
+                            <span>Pumps <strong>2 K+</strong> IN.</span>
+                        </li>
+                        <li class="flex items-center gap-3 bg-white p-3 rounded shadow-sm border border-slate-100">
+                            <span class="w-8 h-8 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold text-sm text-xs">$$$</span>
+                            <span>Costs <strong>1 ATP</strong> per cycle.</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Simple Pump Visual -->
+                <div class="bg-slate-900 rounded-2xl p-8 relative overflow-hidden h-80 flex items-center justify-center">
+                    <div class="absolute inset-x-0 h-4 bg-blue-300 top-1/2 -mt-2 opacity-50"></div> <!-- Membrane -->
+                    <div class="text-slate-400 text-xs absolute top-4 left-4">OUTSIDE (High Na+)</div>
+                    <div class="text-slate-400 text-xs absolute bottom-4 left-4">INSIDE (High K+)</div>
+
+                    <div class="relative z-10 text-center">
+                        <div class="w-32 h-32 bg-indigo-500 rounded-full flex items-center justify-center shadow-lg border-4 border-indigo-400 animate-pulse">
+                            <i data-lucide="refresh-cw" class="w-12 h-12 text-white"></i>
+                        </div>
+                        <div class="mt-4 text-white font-mono text-sm">ATPase Pump Active</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-100 p-6 rounded-xl border border-slate-200">
+                <h3 class="font-bold text-lg mb-2">Other Forms: Vesicular Transport</h3>
+                <div class="grid md:grid-cols-2 gap-4 mt-4">
+                    <div class="bg-white p-4 rounded-lg">
+                        <h4 class="font-bold text-slate-800">Endocytosis (Phagocytosis)</h4>
+                        <p class="text-sm text-slate-600 mt-1">"Cell Eating". Engulfing large particles (like bacteria) into vesicles.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg">
+                        <h4 class="font-bold text-slate-800">Exocytosis</h4>
+                        <p class="text-sm text-slate-600 mt-1">Secreting materials (like insulin hormones) out of the cell via vesicles.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end mt-8">
+                <button onclick="showSection('labs')" class="flex items-center gap-2 text-slate-600 hover:text-blue-600 font-semibold transition-colors">
+                    Next: Activities <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Section: Activities Info -->
+        <section id="labs" class="hidden min-h-screen p-8 max-w-5xl mx-auto">
+            <header class="mb-8 border-b pb-4">
+                <h2 class="text-3xl font-bold text-slate-900">Hands-on Activities</h2>
+                <p class="text-slate-500 text-lg">Classroom experiments to solidify concepts.</p>
+            </header>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Activity A -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-pink-50 p-6 border-b border-pink-100">
+                        <h3 class="text-xl font-bold text-pink-800 flex items-center gap-2">
+                            <i data-lucide="flask-conical"></i> The Gummy Bear Lab
+                        </h3>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-slate-600 mb-4"><strong>Goal:</strong> Visualize tonicity using gelatin bears as semi-permeable membranes.</p>
+                        <ol class="list-decimal list-inside space-y-2 text-sm text-slate-700">
+                            <li>Place Bear A in <strong>Tap Water</strong> (Hypotonic).</li>
+                            <li>Place Bear B in <strong>Salt Water</strong> (Hypertonic).</li>
+                            <li>Leave overnight.</li>
+                            <li><strong>Result:</strong> Bear A swells massively. Bear B shrinks/stays firm.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Activity B -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-indigo-50 p-6 border-b border-indigo-100">
+                        <h3 class="text-xl font-bold text-indigo-800 flex items-center gap-2">
+                            <i data-lucide="users"></i> "Red Rover" Membrane Game
+                        </h3>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-slate-600 mb-4"><strong>Goal:</strong> Kinesthetic learning of selective permeability.</p>
+                        <ul class="list-disc list-inside space-y-2 text-sm text-slate-700">
+                            <li>Students link arms to form the membrane.</li>
+                            <li>"Small molecules" (single kids) slip under arms.</li>
+                            <li>"Large molecules" (groups) are blocked.</li>
+                            <li>"Transport Proteins" only open for specific passwords.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+             <div class="flex justify-end mt-8">
+                <button onclick="showSection('quiz')" class="flex items-center gap-2 text-slate-600 hover:text-blue-600 font-semibold transition-colors">
+                    Next: Assessment <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Section: Quiz -->
+        <section id="quiz" class="hidden min-h-screen p-8 max-w-4xl mx-auto">
+            <header class="mb-8">
+                <h2 class="text-3xl font-bold text-slate-900">Knowledge Check</h2>
+                <p class="text-lg text-slate-600 mt-2">Test your knowledge of transport mechanisms.</p>
+            </header>
+
+            <form id="quizForm" class="space-y-6">
+                <!-- Q1 -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-semibold text-lg mb-4 text-slate-800">1. Oxygen entering a corneal cell travels from high to low concentration. This is:</p>
+                    <div class="space-y-2">
+                        <label class="block p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q1" value="a" class="mr-2 text-blue-600"> Active Transport
+                        </label>
+                        <label class="block p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q1" value="b" class="mr-2 text-blue-600"> Simple Diffusion
+                        </label>
+                        <label class="block p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q1" value="c" class="mr-2 text-blue-600"> Osmosis
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-semibold text-lg mb-4 text-slate-800">2. A White Blood Cell engulfing a bacteria requires a lot of energy. This is:</p>
+                    <div class="space-y-2">
+                        <label class="block p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q2" value="a" class="mr-2 text-blue-600"> Phagocytosis (Active)
+                        </label>
+                        <label class="block p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q2" value="b" class="mr-2 text-blue-600"> Facilitated Diffusion
+                        </label>
+                        <label class="block p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q2" value="c" class="mr-2 text-blue-600"> Exocytosis
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-semibold text-lg mb-4 text-slate-800">3. Glucose is large and polar, but moves into muscle cells from high to low concentration. It needs:</p>
+                    <div class="space-y-2">
+                        <label class="block p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q3" value="a" class="mr-2 text-blue-600"> ATP Pumps
+                        </label>
+                        <label class="block p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q3" value="b" class="mr-2 text-blue-600"> A carrier protein (Facilitated Diffusion)
+                        </label>
+                        <label class="block p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                            <input type="radio" name="q3" value="c" class="mr-2 text-blue-600"> No help (Simple Diffusion)
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4 mt-8">
+                    <button type="button" onclick="checkQuiz()" class="bg-slate-900 text-white px-8 py-3 rounded-lg font-bold hover:bg-slate-700 transition shadow-lg">Submit Answers</button>
+                    <div id="quizResult" class="font-bold text-lg hidden"></div>
+                </div>
+            </form>
+        </section>
+        
+        <footer class="p-8 text-center text-slate-400 text-sm mt-12 border-t border-slate-100">
+            Based on Physiology Lesson Plan: Cell Membrane Transport Processes
+        </footer>
+    </main>
+
+    <script>
+        // Navigation Logic
+        function showSection(id) {
+            // Hide all sections
+            document.querySelectorAll('section').forEach(sec => {
+                sec.classList.add('hidden');
+                sec.classList.remove('fade-in');
+            });
+
+            // Show target
+            const target = document.getElementById(id);
+            target.classList.remove('hidden');
+            void target.offsetWidth; // Trigger reflow
+            target.classList.add('fade-in');
+
+            // Update Sidebar
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('bg-slate-800', 'text-white', 'border-blue-500', 'active-nav');
+                btn.classList.add('border-transparent');
+                if(btn.getAttribute('onclick').includes(id)) {
+                    btn.classList.add('bg-slate-800', 'text-white', 'border-blue-500', 'active-nav');
+                    btn.classList.remove('border-transparent');
+                }
+            });
+
+            // Update Progress
+            const order = ['intro', 'passive', 'active', 'labs', 'quiz'];
+            const idx = order.indexOf(id);
+            const pct = ((idx + 1) / order.length) * 100;
+            document.getElementById('progressBar').style.width = pct + '%';
+
+            // Scroll Top
+            document.querySelector('main').scrollTo(0,0);
+            
+            // Close mobile menu if open
+            const aside = document.getElementById('sidebar');
+            if (!aside.classList.contains('hidden') && window.innerWidth < 768) {
+                toggleMobileMenu();
+            }
+        }
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('hidden');
+            sidebar.classList.toggle('absolute');
+            sidebar.classList.toggle('z-40');
+            sidebar.classList.toggle('w-full');
+            sidebar.classList.toggle('h-screen');
+        }
+
+        // Lab Simulation Logic
+        function setTonicity(type) {
+            const cell = document.getElementById('simCell');
+            const beaker = document.getElementById('simBeaker');
+            const feedback = document.getElementById('simFeedback');
+            
+            // Reset classes
+            cell.className = 'rbc flex items-center justify-center text-white font-bold text-xs text-center p-2 opacity-90 transition-all duration-700';
+            
+            if(type === 'hypertonic') {
+                cell.classList.add('hypertonic');
+                cell.innerText = "Crenation (Shrink)";
+                beaker.style.background = "rgba(253, 224, 71, 0.3)"; // Yellow tint
+                feedback.innerHTML = "<strong>Hypertonic Solution:</strong> High solute outside. Water rushes OUT to dilute it. Cell shrivels.";
+                feedback.className = "mt-6 text-center font-medium text-yellow-800 bg-yellow-50 p-4 rounded-lg border border-yellow-200";
+            } else if (type === 'hypotonic') {
+                cell.classList.add('hypotonic');
+                cell.innerText = "Lysis Risk (Swell)";
+                beaker.style.background = "rgba(219, 234, 254, 0.2)"; // Clear/Blue tint
+                feedback.innerHTML = "<strong>Hypotonic Solution:</strong> Low solute outside. Water rushes IN. Cell swells and may burst (lysis).";
+                feedback.className = "mt-6 text-center font-medium text-blue-800 bg-blue-50 p-4 rounded-lg border border-blue-200";
+            } else {
+                cell.classList.add('isotonic');
+                cell.innerText = "Normal";
+                beaker.style.background = "rgba(167, 243, 208, 0.3)"; // Green tint
+                feedback.innerHTML = "<strong>Isotonic Solution:</strong> Equal concentrations. Water moves in and out equally. Cell is happy.";
+                feedback.className = "mt-6 text-center font-medium text-green-800 bg-green-50 p-4 rounded-lg border border-green-200";
+            }
+        }
+
+        // Quiz Logic
+        function checkQuiz() {
+            const answers = { q1: 'b', q2: 'a', q3: 'b' };
+            let score = 0;
+            const total = 3;
+
+            // Reset UI
+            document.querySelectorAll('label').forEach(l => l.classList.remove('correct-answer', 'wrong-answer'));
+
+            for (const [q, ans] of Object.entries(answers)) {
+                const selected = document.querySelector(`input[name="${q}"]:checked`);
+                if(selected) {
+                    if(selected.value === ans) {
+                        score++;
+                        selected.parentElement.classList.add('correct-answer');
+                    } else {
+                        selected.parentElement.classList.add('wrong-answer');
+                    }
+                }
+            }
+
+            const resDiv = document.getElementById('quizResult');
+            resDiv.classList.remove('hidden', 'text-green-600', 'text-red-600');
+            resDiv.innerText = `You scored ${score} / ${total}`;
+            if(score === total) resDiv.classList.add('text-green-600');
+            else resDiv.classList.add('text-red-600');
+        }
+
+        // Initialize Icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
